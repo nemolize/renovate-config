@@ -45,3 +45,7 @@ To opt a repo out of automerge, override it locally:
   "packageRules": [{ "matchUpdateTypes": ["minor", "patch", "pin", "digest"], "automerge": false }]
 }
 ```
+
+## Decisions
+
+- [1. Group `ai` with the `@ai-sdk/*` packages in the shared preset](docs/adr/0001-group-ai-sdk-in-the-shared-preset.md)
