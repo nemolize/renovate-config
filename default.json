@@ -8,6 +8,7 @@
 	"minimumReleaseAge": "3 days",
 	"internalChecksFilter": "strict",
 	"prConcurrentLimit": 5,
+	"rebaseWhen": "conflicted",
 	"customDatasources": {
 		"workerd-compatibility-date": {
 			"description": "Compatibility dates the local test runtime can start with. @cloudflare/vitest-pool-workers pins an exact miniflare whose version carries the date of the workerd it bundles, and that workerd refuses any newer compatibility_date; it releases less often than wrangler, so it is the binding limit. Each stable release maps to its miniflare date, timestamped by the first release that pinned it",
