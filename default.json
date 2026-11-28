@@ -62,11 +62,6 @@
 			"groupName": "cloudflare workers-sdk"
 		},
 		{
-			"description": "ai and the @ai-sdk providers are typed against each other; updated apart, the PR for one half fails type-checking until the other lands, and Renovate keeps rebasing the red one",
-			"matchPackageNames": ["ai", "@ai-sdk/**"],
-			"groupName": "ai-sdk"
-		},
-		{
 			"description": "Ship compatibility_date in the same PR as the workers-sdk update that raises its cap; bumped alone, it can land before the lockfile carries the vitest-pool-workers that supports it",
 			"matchDatasources": ["custom.workerd-compatibility-date"],
 			"groupName": "cloudflare workers-sdk"
