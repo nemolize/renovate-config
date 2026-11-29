@@ -4,7 +4,15 @@ Status: accepted
 
 ## Context
 
-`ai` and the `@ai-sdk/*` providers are typed against each other. Renovate opens a PR per package by default, so an `ai` update alone fails type-checking against the not-yet-updated provider, and stays red until the provider PR lands. Because Renovate rebases open automerge PRs whenever the base branch moves, the red PR re-ran CI on every merge to the base branch: over 100 runs on one branch in a month, nearly all failing.
+`ai` and the `@ai-sdk/*` providers must resolve one copy of `@ai-sdk/provider-utils`. When they sit on different copies, the same types are distinct and a provider's tool no longer fits `ai`'s `ToolSet` (TS2418).
+
+Reproduced in a consuming repository, both directions, by updating one side only:
+
+- `ai` ahead (a new `ai` with the previous provider): type-checking fails.
+- provider ahead (a new provider with the previous `ai`): type-checking fails.
+- both updated together: type-checking passes.
+
+Renovate opens a PR per package by default, so each half arrives alone and is red until the other lands. Because Renovate rebases open automerge PRs whenever the base branch moves, the red PR re-ran CI on every merge to the base branch: over 100 runs on one branch in a month, nearly all failing.
 
 The grouping rule can live in the preset (this repository) or in each consuming repository's own `renovate.json`.
 
