@@ -29,6 +29,7 @@ On top of [`config:recommended`](https://docs.renovatebot.com/presets-config/#co
 | `timezone` | `Asia/Tokyo` | Reference timezone for any scheduling a consumer adds. |
 | `configMigration` | `true` | Renovate opens a PR to migrate deprecated config fields automatically. |
 | `groupName` (via `packageRules`) | `playwright` for the Playwright npm packages and the `mcr.microsoft.com/playwright` image | The image bundles browsers built for one Playwright version, so updating the packages and the image in separate PRs breaks E2E runs. Renovate's monorepo data groups the npm packages with each other but does not reach the Docker image, which comes from the `docker` datasource. |
+| `groupName` (via `packageRules`) | `ai-sdk` for `ai` and the `@ai-sdk/*` packages | They are typed against each other, so updating one half alone fails type-checking until the other lands; the red PR then gets rebased and re-run on every base-branch change. |
 | `groupName` (via `packageRules`) | `cloudflare workers-sdk` for anything sourced from `cloudflare/workers-sdk` | `@cloudflare/vite-plugin` asserts at load time that the installed `wrangler` satisfies its peer range and throws outright when it does not — a mismatch its own source notes a deduplicating package manager can produce — so updating the two in separate PRs leaves the build broken until both land. Renovate's monorepo data carries no `cloudflare` entry, so `group:monorepos` does not cover this. The rule matches on source URL rather than package name so that `@cloudflare/workers-types` stays out, since it ships from `cloudflare/workerd` on that repo's own cadence. The trade-off is that other packages published from the same repo (`create-cloudflare`, `@cloudflare/kv-asset-handler`) join the group as well, which batches unrelated updates together rather than breaking anything. |
 | `customManagers` + `customDatasources` | a regex manager on `compatibility_date` in `wrangler.json` / `wrangler.jsonc`, fed by a custom datasource that reads `@cloudflare/vitest-pool-workers` from the npm registry; the bump joins the `cloudflare workers-sdk` group | Workers pin runtime behaviour by date and wrangler **requires** the field, so it is set once at scaffold time and then silently freezes. The candidate dates are not `cloudflare/workerd` release tags: `vitest-pool-workers` pins an exact `miniflare` whose bundled workerd refuses newer dates, and it can go weeks without a release, so a tag-based date failed tests for as long as that gap lasted. Each `vitest-pool-workers` release instead offers the date in its `miniflare` version, and grouping keeps the date from landing before the lockfile carries that release. A repo that does not use `vitest-pool-workers` is capped by it anyway, which only holds its date back. |
 
@@ -44,3 +45,7 @@ To opt a repo out of automerge, override it locally:
   "packageRules": [{ "matchUpdateTypes": ["minor", "patch", "pin", "digest"], "automerge": false }]
 }
 ```
+
+## Decisions
+
+- [1. Group `ai` with the `@ai-sdk/*` packages in the shared preset](docs/adr/0001-group-ai-sdk-in-the-shared-preset.md)
