@@ -13,5 +13,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      # renovate 45 needs Node 24; on an older Node, npx silently picks an older Renovate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Validate the shared preset against the Renovate schema
-        run: npx --yes --package renovate renovate-config-validator --strict default.json
+        run: npx --yes --package renovate@45 renovate-config-validator --strict default.json
