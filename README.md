@@ -18,10 +18,12 @@ On top of [`config:recommended`](https://docs.renovatebot.com/presets-config/#co
 
 | Option | Value | Why |
 |---|---|---|
-| `dependencyDashboard` | `false` | Do not create a Dependency Dashboard issue in repositories using this preset. |
+| `dependencyDashboard.enabled` | `false` | Do not create a Dependency Dashboard issue in repositories using this preset. |
 | `pinDigests` | `true` | Pin Docker images and GitHub Actions to immutable digests or commit SHAs. |
 | `automerge` (via `packageRules`) | enabled for `minor`, `patch`, `pin`, `digest` only | Non-major updates automerge once checks pass; **major updates require manual review**. |
 | `minimumReleaseAge` | `3 days` | A freshly published release (potentially broken or compromised) is not automerged until it has been out for 3 days. |
+| `lockFileMaintenance` | enabled, with `automerge` and `platformAutomerge: false` | A locked transitive version otherwise moves only when an update to another dependency happens to re-resolve it. Renovate regenerates the lock file on its default weekly schedule (before 4am on Monday, in the preset's `timezone`). Renovate merges this PR itself, on a later run: GitHub's auto-merge waits only for required checks and would ignore a pending `renovate/stability-days`. |
+| `minimumReleaseAgePackageManagerSync` | `true` | A regenerated lock file has no release timestamps for Renovate to check, so the three days are [passed to the package manager](https://docs.renovatebot.com/key-concepts/minimum-release-age/#lockfilemaintenance-updates) instead. Where Renovate cannot confirm that the manager enforces them (no integration, or a pnpm version it cannot determine from `packageManager`, `engines` or a tool-manager pin), the maintenance PR stays pending and is not merged; it still counts against `prConcurrentLimit`. The option is experimental and applies to ordinary updates too: with pnpm, their lock file update can fail with an artifact error while the lock file still holds a release younger than three days. |
 | `internalChecksFilter` | `strict` | Hold updates that have not yet satisfied `minimumReleaseAge` instead of merging them early. |
 | `minimumReleaseAgeBehaviour` (via `packageRules`) | `timestamp-optional` for `docker` deps on `mcr.microsoft.com` and `ghcr.io` | Those registries serve tag lists without release timestamps, and the default reads a missing timestamp as not-yet-aged — so `strict` holds the update indefinitely rather than for the three days above, with nothing to show why. Docker Hub does return timestamps and keeps aging normally. |
 | `prConcurrentLimit` | `5` | Cap concurrent Renovate PRs so consumer repos are not flooded. Raise it per-repo if you have more capacity. |
@@ -35,14 +37,14 @@ On top of [`config:recommended`](https://docs.renovatebot.com/presets-config/#co
 
 ## Assumptions
 
-Automerge only protects you if your CI gates it. Each consumer repo **should enable branch protection with required status checks** — otherwise a non-major update can merge with no CI run. Renovate uses the platform's native auto-merge (`platformAutomerge`, on by default), so the required-check gate is enforced by the platform.
+Automerge only protects you if your CI gates it. Each consumer repo **should enable branch protection with required status checks** — otherwise a non-major update or a regenerated lock file can merge with no CI run. Renovate uses the platform's native auto-merge (`platformAutomerge`, on by default), so the required-check gate is enforced by the platform. Lock file maintenance is the exception: Renovate merges it once every status on the branch passes.
 
 To opt a repo out of automerge, override it locally:
 
 ```json
 {
   "extends": ["github>nemolize/renovate-config"],
-  "packageRules": [{ "matchUpdateTypes": ["minor", "patch", "pin", "digest"], "automerge": false }]
+  "packageRules": [{ "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"], "automerge": false }]
 }
 ```
 
