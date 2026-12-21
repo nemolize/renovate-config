@@ -48,6 +48,12 @@ To opt a repo out of automerge, override it locally:
 }
 ```
 
+## Optional presets
+
+| Preset | Extend with | Use when |
+|---|---|---|
+| `actions-lock` | `local>nemolize/renovate-config:actions-lock` | The repository commits `.github/workflows/actions.lock`, which already pins every action to a commit. It turns off `pinDigests` for GitHub Actions, so Renovate keeps the readable tags instead of rewriting them to SHAs. |
+
 ## Decisions
 
 - [1. Group `ai` with the `@ai-sdk/*` packages in the shared preset](docs/adr/0001-group-ai-sdk-in-the-shared-preset.md)
