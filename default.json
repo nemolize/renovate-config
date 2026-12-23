@@ -44,6 +44,12 @@
 	],
 	"packageRules": [
 		{
+			"description": "Renovate cannot add a first digest to a tool version passed through `with:`. While digest pinning is enabled, it drops the updates of some of them (jdx/mise, node) without an error",
+			"matchManagers": ["github-actions"],
+			"matchDepTypes": ["uses-with"],
+			"pinDigests": false
+		},
+		{
 			"description": "Automerge non-major updates only; major updates require manual review",
 			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
 			"automerge": true
