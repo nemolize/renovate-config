@@ -19,7 +19,7 @@ On top of [`config:recommended`](https://docs.renovatebot.com/presets-config/#co
 | Option | Value | Why |
 |---|---|---|
 | `dependencyDashboard.enabled` | `false` | Do not create a Dependency Dashboard issue in repositories using this preset. |
-| `pinDigests` | `true` | Pin Docker images and GitHub Actions to immutable digests or commit SHAs. |
+| `pinDigests` | `true` | Pin Docker images and GitHub Actions to immutable digests or commit SHAs. Renovate itself leaves actions covered by a committed `.github/workflows/actions.lock` on their tags, so those actions need no override. |
 | `automerge` (via `packageRules`) | enabled for `minor`, `patch`, `pin`, `digest` only | Non-major updates automerge once checks pass; **major updates require manual review**. |
 | `minimumReleaseAge` | `3 days` | A freshly published release (potentially broken or compromised) is not automerged until it has been out for 3 days. |
 | `lockFileMaintenance` | enabled, with `automerge` and `platformAutomerge: false` | A locked transitive version otherwise moves only when an update to another dependency happens to re-resolve it. Renovate regenerates the lock file on its default weekly schedule (before 4am on Monday, in the preset's `timezone`). Renovate merges this PR itself, on a later run: GitHub's auto-merge waits only for required checks and would ignore a pending `renovate/stability-days`. |
@@ -47,12 +47,6 @@ To opt a repo out of automerge, override it locally:
   "packageRules": [{ "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"], "automerge": false }]
 }
 ```
-
-## Optional presets
-
-| Preset | Extend with | Use when |
-|---|---|---|
-| `actions-lock` | `local>nemolize/renovate-config:actions-lock` | The repository commits `.github/workflows/actions.lock`, which already pins every action to a commit. It turns off `pinDigests` for GitHub Actions, so Renovate keeps the readable tags instead of rewriting them to SHAs. |
 
 ## Decisions
 
